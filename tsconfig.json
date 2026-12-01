@@ -18,7 +18,8 @@
       "@shared": ["./src/app/shared/index.ts"],
       "@shared/*": ["./src/app/shared/*"],
       "@features/*": ["./src/app/features/*"],
-      "@shared/models/*": ["./src/app/shared/models/*"]
+      "@shared/models/*": ["./src/app/shared/models/*"],
+      "@env/*": ["./src/environments/*"]
     }
   },
   "angularCompilerOptions": {
