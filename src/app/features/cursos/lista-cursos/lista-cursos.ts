@@ -2,11 +2,11 @@
 // Semana 7 · Aula 1: os dados NÃO vêm mais do service direto. A página:
 //   LÊ da Store com selectSignal(selector)   -> devolve um signal (igual aos da Semana 4)
 //   AVISA a Store com dispatch(action)        -> o reducer/effect fazem o resto
-import { Component, OnInit, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
-import { SharedModule } from '@shared';
+import { filtrarCursos, SharedModule } from '@shared';
 
 @Component({
   selector: 'app-lista-cursos',
@@ -22,6 +22,13 @@ export class ListaCursos implements OnInit {
   protected readonly carregando = this.store.selectSignal(cursosFeature.selectCarregando);
   protected readonly erro = this.store.selectSignal(cursosFeature.selectErro);
   protected readonly inscritos = this.store.selectSignal(cursosFeature.selectInscritos);
+
+  protected readonly termo = signal('');
+  protected readonly cursosFiltrados = computed(() => filtrarCursos(this.cursos(), this.termo()));
+
+  buscar(termo: string): void {
+    this.termo.set(termo);
+  }
 
   ngOnInit(): void {
     // Só busca na API se a lista ainda estiver vazia (a Store funciona como um cache)
@@ -39,14 +46,7 @@ export class ListaCursos implements OnInit {
     this.store.dispatch(CursosActions.cancelarInscricao({ cursoId }));
   }
 
-  // TODO 3 (COMPUTED) - parte A: este MÉTODO é chamado pelo template em CADA cartão, a cada verificação.
-  // Troque-o por um computed(), que calcula UMA vez e só recalcula quando inscritos() muda:
-    protected readonly inscritosSet = computed(() => new Set(this.inscritos()));
-  // (o computed já está importado no topo). Depois faça a parte B no lista-cursos.html.
-  estaInscrito(cursoId: number): boolean {
-    console.count('estaInscrito() chamado');
-    return this.inscritosSet().has(cursoId);
-  }
+  protected readonly inscritosSet = computed(() => new Set(this.inscritos()));
 
   tentarNovamente(): void {
     this.store.dispatch(CursosActions.carregar());

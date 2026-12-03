@@ -16,14 +16,23 @@
     <button mat-stroked-button type="button" (click)="tentarNovamente()">Tentar novamente</button>
   </div>
 } @else {
+  <mat-form-field appearance="outline" class="busca">
+    <mat-label>Buscar curso por nome ou área</mat-label>
+    <input matInput type="search" #campo (input)="buscar(campo.value)" />
+    <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+  </mat-form-field>
+  <p class="resultado" role="status">{{ cursosFiltrados().length }} de {{ cursos().length }} cursos</p>
+
   <div class="lista">
-    @for (curso of cursos(); track curso.id) {
+    @for (curso of cursosFiltrados(); track curso.id) {
       <mat-card appearance="outlined" class="curso" [class.inscrito]="inscritosSet().has(curso.id)">
         <img
           mat-card-image
-          [src]="curso.imagem"
+          [ngSrc]="curso.imagem"
+          width="800"
+          height="450"
+          [priority]="curso.id === cursos()[0].id"
           [alt]="'Capa do curso ' + curso.nome"
-          loading="lazy"
         />
         <mat-card-header>
           <mat-card-title>{{ curso.nome }}</mat-card-title>
@@ -36,7 +45,6 @@
           <span class="carga" matTooltip="Carga horária total do curso">
             <mat-icon>schedule</mat-icon> {{ curso.cargaHoraria }} h
           </span>
-          <!-- TODO 3 - parte B: troque estaInscrito(curso.id) por inscritosSet().has(curso.id) (aqui e no [class.inscrito]) -->
           @if (inscritosSet().has(curso.id)) {
             <button mat-stroked-button type="button" (click)="cancelar(curso.id)">
               <mat-icon>check_circle</mat-icon> Inscrito · cancelar
