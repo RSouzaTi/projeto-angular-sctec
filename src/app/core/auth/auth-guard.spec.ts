@@ -36,18 +36,23 @@ describe('guards de rota', () => {
 
   it('visitante é enviado ao login, guardando o destino', async () => {
     await RouterTestingHarness.create('/inscricoes');
+
     expect(TestBed.inject(Router).url).toBe('/login?returnUrl=%2Finscricoes');
   });
 
   it('usuário logado entra em /inscricoes', async () => {
     usuario.set(ALUNO);
+
     await RouterTestingHarness.create('/inscricoes');
+
     expect(TestBed.inject(Router).url).toBe('/inscricoes');
   });
 
   it('aluno não entra na área admin', async () => {
     usuario.set(ALUNO);
+
     await RouterTestingHarness.create('/admin');
+
     expect(TestBed.inject(Router).url).toBe('/acesso-negado');
   });
 });

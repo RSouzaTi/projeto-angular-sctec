@@ -57,6 +57,7 @@ describe('ListaCursos (integração)', () => {
 
   it('mostra um cartão para cada curso', async () => {
     await responderApi();
+
     expect(cartoes().length).toBe(2);
     expect(tela.textContent).toContain('Desenvolvimento Front-End com Angular');
   });
@@ -64,17 +65,29 @@ describe('ListaCursos (integração)', () => {
   it('mostra a mensagem de erro quando a API falha', async () => {
     api.expectOne('api/cursos.json').flush('', { status: 500, statusText: 'Erro' });
     await fixture.whenStable();
+
     expect(tela.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível carregar');
   });
 
   it('clicar em "Inscrever" muda o cartão e a Store', async () => {
     await responderApi();
     const botao = cartoes()[0].querySelector('button') as HTMLButtonElement;
+
     botao.click();
     await fixture.whenStable();
+
     const inscritos = TestBed.inject(Store).selectSignal(cursosFeature.selectInscritos);
     expect(inscritos()).toEqual([1]);
     expect(cartoes()[0].textContent).toContain('Inscrito');
+  });
+
+  it('estaInscrito() responde "sim" só para o curso inscrito', async () => {
+    await responderApi();
+
+    fixture.componentInstance.inscrever(1);
+
+    expect(fixture.componentInstance.estaInscrito(1)).toBeTrue();
+    expect(fixture.componentInstance.estaInscrito(2)).toBeFalse();
   });
 
   it('a busca filtra os cartões e informa a quantidade', async () => {

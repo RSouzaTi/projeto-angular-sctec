@@ -6,7 +6,7 @@
       tag="Material"
     />
 
-    <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    <form [formGroup]="form" (ngSubmit)="salvarCadastro()" novalidate>
       <div class="grade">
         <!-- mat-form-field: rótulo flutuante, borda e mensagem de erro no padrão Material -->
         <mat-form-field appearance="outline">
@@ -62,19 +62,20 @@
         <mat-hint>Digite o CEP e clique na lupa</mat-hint>
         <mat-error>O CEP precisa ter 8 números.</mat-error>
       </mat-form-field>
-      @if (erroCep()) { <p class="erro">{{ erroCep() }}</p> }
+      <!-- TODO 6 (parte B): no <p class="erro"> abaixo acrescente role="alert" -->
+      @if (erroCep()) { <p class="erro" role="alert">{{ erroCep() }} </p> }
 
-      @if (endereco(); as e) {
+      @if (endereco(); as encontrado) {
         <div class="endereco">
           <strong>Endereço encontrado</strong>
-          <span>{{ e.logradouro || 'Logradouro não informado' }} - {{ e.bairro }}</span>
-          <span>{{ e.localidade }} / {{ e.uf }} · CEP {{ e.cep }}</span>
+          <span>{{ encontrado.logradouro || 'Logradouro não informado' }} - {{ encontrado.bairro }}</span>
+          <span>{{ encontrado.localidade }} / {{ encontrado.uf }} · CEP {{ encontrado.cep }}</span>
         </div>
       }
 
       <div class="acoes">
         <button mat-flat-button type="submit"><mat-icon>save</mat-icon> Salvar cadastro</button>
-        <button mat-stroked-button type="button" (click)="limpar()">Limpar</button>
+        <button mat-stroked-button type="button" (click)="limparFormulario()">Limpar</button>
       </div>
     </form>
   </section>

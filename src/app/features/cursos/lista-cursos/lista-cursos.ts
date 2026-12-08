@@ -6,7 +6,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
-import { filtrarCursos, SharedModule } from '@shared';
+import { SharedModule, filtrarCursos } from '@shared';
 
 @Component({
   selector: 'app-lista-cursos',
@@ -23,7 +23,9 @@ export class ListaCursos implements OnInit {
   protected readonly erro = this.store.selectSignal(cursosFeature.selectErro);
   protected readonly inscritos = this.store.selectSignal(cursosFeature.selectInscritos);
 
+  // Semana 8: BUSCA. O que a pessoa digita é estado LOCAL (só esta página usa): signal.
   protected readonly termo = signal('');
+  // dado DERIVADO: recalcula quando a lista ou o termo mudam
   protected readonly cursosFiltrados = computed(() => filtrarCursos(this.cursos(), this.termo()));
 
   buscar(termo: string): void {
@@ -46,7 +48,11 @@ export class ListaCursos implements OnInit {
     this.store.dispatch(CursosActions.cancelarInscricao({ cursoId }));
   }
 
-  protected readonly inscritosSet = computed(() => new Set(this.inscritos()));
+  private readonly idsInscritos = computed(() => new Set(this.inscritos()));
+
+  estaInscrito(cursoId: number): boolean {
+    return this.idsInscritos().has(cursoId);
+  }
 
   tentarNovamente(): void {
     this.store.dispatch(CursosActions.carregar());

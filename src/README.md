@@ -1,16 +1,16 @@
-# Aula 2 (01/12) · Testes de integração
+# Aula 2 (08/12) · Comentários, formatação e testabilidade
 
-> Use no **seu `projeto-angular-sctec`**. Passo a passo completo em `DOC's - Semana 8`. Comandos: `README_COMANDOS.md`.
+> Use no **seu `projeto-angular-sctec`**. Passo a passo completo em `DOC's - Semana 9`. Comandos: `README_COMANDOS.md`.
 
 | TODO | Onde | O que |
 |---|---|---|
-| 1 | `curso-service.spec.ts` | API falsa |
-| 2 | `auth-interceptor.spec.ts` | token e 401 |
-| 3 | `auth-guard.spec.ts` | rotas |
-| 4 | `cursos.effects.spec.ts` | sucesso e falha |
-| 5 | `lista-cursos.spec.ts` | tela e clique |
-| 6 | `lista-cursos.ts` e `.html` | busca na tela e NG02953 |
+| S9.1 | `vários arquivos` | faxina nos comentários |
+| S9.2 | `package.json` | Prettier |
+| S9.3 | `auth-service` | relógio como parâmetro |
+| S9.4 | `auth-service` | armazenamento injetado |
+| S9.5 | `painel-admin/criar-curso` | função pura |
+| S9.6 | `formatar-quantidade.spec` | escrever testes |
 
 ## Como saber se deu certo
-- Início: 15 falhas e 24 sucessos.
-- Fim: **39 SUCCESS**.
+- Início: 5 vermelhos, 2 pulados e 66 verdes.
+- Fim: **73 SUCCESS** com `ng test`.

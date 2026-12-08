@@ -24,17 +24,21 @@ describe('CursoService + HttpClient', () => {
 
   it('faz um GET e devolve os cursos', () => {
     let recebidos: Curso[] = [];
+
     service.listar().subscribe((cursos) => (recebidos = cursos));
     const pedido = http.expectOne('api/cursos.json');
     expect(pedido.request.method).toBe('GET');
-    pedido.flush(CURSOS_FALSOS);
+    pedido.flush(CURSOS_FALSOS); // a "API" responde
+
     expect(recebidos).toEqual(CURSOS_FALSOS);
   });
 
   it('repassa o erro quando a API falha', () => {
     let status = 0;
+
     service.listar().subscribe({ error: (erro) => (status = erro.status) });
     http.expectOne('api/cursos.json').flush('erro', { status: 500, statusText: 'Server Error' });
+
     expect(status).toBe(500);
   });
 });
