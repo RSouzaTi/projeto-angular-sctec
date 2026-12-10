@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
 import { Observable, map, switchMap, tap } from 'rxjs';
 import { Credenciais, RespostaLogin, Usuario } from '@shared/models/usuario';
 import { environment } from '@env/environment';
+import { ARMAZENAMENTO } from './armazenamento';
 
 // Aula 3: o endereço da API vem do ENVIRONMENT (muda entre desenvolvimento e produção)
 export const API_AUTH = environment.apiAuth;
@@ -39,6 +40,7 @@ export class AuthService {
   // ESTADO (privado, só o service altera)
   private readonly _token = signal<string | null>(null);
   private readonly _usuario = signal<Usuario | null>(null);
+  private armazenamento = inject(ARMAZENAMENTO);
 
   // LEITURA (pública): signals somente leitura e valores DERIVADOS com computed()
   readonly token = this._token.asReadonly();
@@ -51,18 +53,20 @@ export class AuthService {
   }
 
   login(credenciais: Credenciais): Observable<Usuario> {
-    return this.http.post<RespostaLogin>(`${API_AUTH}/login`, { ...credenciais, expiresInMins: 60 }).pipe(
-      tap((resposta) => this._token.set(resposta.accessToken)), // 1) guarda o token
-      switchMap(() => this.http.get<UsuarioApi>(`${API_AUTH}/me`)), // 2) pede o usuário (com o token)
-      map(paraUsuario), // converte para o NOSSO formato (sem senha)
-      tap({
-        next: (usuario) => {
-          this._usuario.set(usuario);
-          this.salvarSessao(); // 3) persiste
-        },
-        error: () => this.limparSessao(), // deu erro no meio do caminho: não deixa token "órfão"
-      }),
-    );
+    return this.http
+      .post<RespostaLogin>(`${API_AUTH}/login`, { ...credenciais, expiresInMins: 60 })
+      .pipe(
+        tap((resposta) => this._token.set(resposta.accessToken)), // 1) guarda o token
+        switchMap(() => this.http.get<UsuarioApi>(`${API_AUTH}/me`)), // 2) pede o usuário (com o token)
+        map(paraUsuario), // converte para o NOSSO formato (sem senha)
+        tap({
+          next: (usuario) => {
+            this._usuario.set(usuario);
+            this.salvarSessao(); // 3) persiste
+          },
+          error: () => this.limparSessao(), // deu erro no meio do caminho: não deixa token "órfão"
+        }),
+      );
   }
 
   logout(): void {
@@ -71,8 +75,8 @@ export class AuthService {
   }
 
   private salvarSessao(): void {
-    localStorage.setItem(CHAVE_TOKEN, this._token() ?? '');
-    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(this._usuario()));
+    this.armazenamento.setItem(CHAVE_TOKEN, this._token() ?? '');
+    this.armazenamento.setItem(CHAVE_USUARIO, JSON.stringify(this._usuario()));
   }
 
   private limparSessao(): void {
@@ -107,13 +111,11 @@ function paraUsuario(api: UsuarioApi): Usuario {
 
 // O JWT tem 3 partes separadas por ponto: HEADER.PAYLOAD.ASSINATURA
 // O PAYLOAD é só Base64 (qualquer um lê!). Nele vem "exp": a data de expiração em segundos.
-// TODO S9.3 (TESTABILIDADE - O RELÓGIO): quem chama passa a poder dizer que horas são.
-//   Troque Date.now() por "agora" dentro da função.
 export function tokenExpirado(token: string, agora: number = Date.now()): boolean {
   try {
     const payloadBase64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
     const payload = JSON.parse(atob(payloadBase64)) as { exp?: number };
-    return !payload.exp || payload.exp * 1000 < Date.now();
+    return !payload.exp || payload.exp * 1000 < agora;
   } catch {
     return true; // token malformado = expirado
   }
