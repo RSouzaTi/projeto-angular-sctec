@@ -29,10 +29,6 @@
 
   <div class="lista">
     @for (curso of cursosFiltrados(); track curso.id) {
-      <!-- TODO 3 (CARTÃO ACESSÍVEL):
-        a) há DUAS imagens iguais no cartão: apague a segunda (a que usa [src]);
-        b) no botão "Inscrever":        [attr.aria-label]="'Inscrever em ' + curso.nome"
-        c) no botão "Inscrito · cancelar": [attr.aria-label]="'Inscrito · cancelar: ' + curso.nome" -->
       <mat-card appearance="outlined" class="curso" [class.inscrito]="estaInscrito(curso.id)">
         <img
           mat-card-image

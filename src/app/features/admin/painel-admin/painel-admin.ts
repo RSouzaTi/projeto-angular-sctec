@@ -10,6 +10,7 @@ import { AuthService } from '@core/auth/auth-service';
 import { CursosActions } from '@core/state/cursos.actions';
 import { cursosFeature } from '@core/state/cursos.feature';
 import { DURACAO_AVISO_MS, NivelCurso, SharedModule } from '@shared';
+import { criarCurso } from './criar-curso';
 
 @Component({
   selector: 'app-painel-admin',
@@ -48,8 +49,8 @@ export class PainelAdmin implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    // id provisório: num back-end real, quem gera é o banco de dados
     const curso = criarCurso(this.form.getRawValue(), Date.now());
-    const id = Date.now();
     this.store.dispatch(CursosActions.adicionarCurso({ curso }));
     this.snackBar.open(`Curso "${curso.nome}" adicionado ao catálogo.`, 'OK', {
       duration: DURACAO_AVISO_MS.CURTO,

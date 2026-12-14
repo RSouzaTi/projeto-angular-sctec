@@ -28,19 +28,15 @@ interface UsuarioApi {
   role: string; // 'admin' | 'moderator' | 'user'
 }
 
-// TODO S9.4 (TESTABILIDADE - DEPENDÊNCIA ESCONDIDA):
-//   a) crie o campo:  private armazenamento = inject(ARMAZENAMENTO);
-//      (import { ARMAZENAMENTO } from './armazenamento';)
-//   b) troque TODOS os "localStorage." desta classe por "this.armazenamento."
 @Service()
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private armazenamento = inject(ARMAZENAMENTO);
 
   // ESTADO (privado, só o service altera)
   private readonly _token = signal<string | null>(null);
   private readonly _usuario = signal<Usuario | null>(null);
-  private armazenamento = inject(ARMAZENAMENTO);
 
   // LEITURA (pública): signals somente leitura e valores DERIVADOS com computed()
   readonly token = this._token.asReadonly();
@@ -82,14 +78,16 @@ export class AuthService {
   private limparSessao(): void {
     this._token.set(null);
     this._usuario.set(null);
-    localStorage.removeItem(CHAVE_TOKEN);
-    localStorage.removeItem(CHAVE_USUARIO);
+    this.armazenamento.removeItem(CHAVE_TOKEN);
+    this.armazenamento.removeItem(CHAVE_USUARIO);
   }
 
   // Ao abrir o app (ou F5): recupera a sessão, se o token ainda for válido
+  // TODO S9.5 (BUG DE VERDADE): se o texto salvo estiver quebrado, JSON.parse lança um erro
+  //   e o site inteiro fica em branco. Proteja com try/catch e, no catch, limpe a sessão.
   private restaurarSessao(): void {
-    const token = localStorage.getItem(CHAVE_TOKEN);
-    const usuario = localStorage.getItem(CHAVE_USUARIO);
+    const token = this.armazenamento.getItem(CHAVE_TOKEN);
+    const usuario = this.armazenamento.getItem(CHAVE_USUARIO);
     if (token && usuario && !tokenExpirado(token)) {
       this._token.set(token);
       this._usuario.set(JSON.parse(usuario) as Usuario);
