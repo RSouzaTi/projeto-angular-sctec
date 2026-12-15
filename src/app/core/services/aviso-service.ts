@@ -1,16 +1,19 @@
 // aviso-service.ts - o ÚNICO lugar do projeto que sabe como mostrar um aviso na tela.
-// TODO S9.3 (UM LUGAR SÓ PARA AVISAR):
-//   a) injete o MatSnackBar:  private snackBar = inject(MatSnackBar);
-//   b) informar -> botão 'OK',     duração DURACAO_AVISO_MS.CURTO
-//      confirmar -> botão 'Fechar', duração DURACAO_AVISO_MS.LONGO
-//   c) Ctrl+Shift+F por "snackBar.open" e troque as 5 chamadas pelo AvisoService
-import { Service } from '@angular/core';
+import { Service, inject } from '@angular/core';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { DURACAO_AVISO_MS } from '@shared/constantes/duracao-aviso';
 
 @Service()
 export class AvisoService {
+  private snackBar = inject(MatSnackBar);
+
   /** Aviso rápido: algo aconteceu ou precisa de atenção. */
-  informar(mensagem: string): void {}
+  informar(mensagem: string): void {
+    this.snackBar.open(mensagem, 'OK', { duration: DURACAO_AVISO_MS.CURTO });
+  }
 
   /** Aviso mais demorado: uma ação importante foi concluída. */
-  confirmar(mensagem: string): void {}
+  confirmar(mensagem: string): void {
+    this.snackBar.open(mensagem, 'Fechar', { duration: DURACAO_AVISO_MS.LONGO });
+  }
 }

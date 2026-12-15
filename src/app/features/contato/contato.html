@@ -5,7 +5,7 @@
     tag="Template-Driven"
   />
 
-  <form #f="ngForm" (ngSubmit)="f.valid && enviada.set(f.value)">
+  <form #f="ngForm" (ngSubmit)="enviarMensagem(f)" novalidate>
     <div class="campo">
       <label for="nome">Nome</label>
       <input
@@ -22,7 +22,6 @@
         <small class="erro" id="nome-erro">Informe seu nome (mínimo 3 letras).</small>
       }
     </div>
-
     <div class="campo">
       <label for="email">E-mail</label>
       <input
@@ -40,7 +39,6 @@
         <small class="erro" id="email-erro">Informe um e-mail válido.</small>
       }
     </div>
-
     <div class="campo">
       <label for="mensagem">Mensagem</label>
       <textarea
@@ -57,10 +55,8 @@
         <small class="erro" id="mensagem-erro">Escreva sua mensagem.</small>
       }
     </div>
-
     <div class="acoes"><button type="submit" class="btn">Enviar mensagem</button></div>
   </form>
-
   <p class="estado">Formulário {{ f.valid ? 'válido' : 'inválido' }}</p>
   @if (enviada(); as msg) {
     <p class="ok">

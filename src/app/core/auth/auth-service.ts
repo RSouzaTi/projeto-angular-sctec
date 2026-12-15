@@ -83,15 +83,22 @@ export class AuthService {
   }
 
   // Ao abrir o app (ou F5): recupera a sessão, se o token ainda for válido
-  // TODO S9.5 (BUG DE VERDADE): se o texto salvo estiver quebrado, JSON.parse lança um erro
-  //   e o site inteiro fica em branco. Proteja com try/catch e, no catch, limpe a sessão.
   private restaurarSessao(): void {
     const token = this.armazenamento.getItem(CHAVE_TOKEN);
     const usuario = this.armazenamento.getItem(CHAVE_USUARIO);
     if (token && usuario && !tokenExpirado(token)) {
-      this._token.set(token);
-      this._usuario.set(JSON.parse(usuario) as Usuario);
+      this.restaurarUsuario(token, usuario);
     } else {
+      this.limparSessao();
+    }
+  }
+
+  private restaurarUsuario(token: string, usuarioSalvo: string): void {
+    try {
+      this._usuario.set(JSON.parse(usuarioSalvo) as Usuario);
+      this._token.set(token);
+    } catch {
+      // texto corrompido (edição manual, gravação interrompida): começa deslogado
       this.limparSessao();
     }
   }

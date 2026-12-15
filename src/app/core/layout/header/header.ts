@@ -12,6 +12,7 @@ import { Store } from '@ngrx/store';
 import { AuthService } from '@core/auth/auth-service';
 import { cursosFeature } from '@core/state/cursos.feature';
 
+// TODO S10.6: use a CursosFacade no lugar do Store.
 @Component({
   selector: 'app-header',
   imports: [
@@ -26,7 +27,6 @@ import { cursosFeature } from '@core/state/cursos.feature';
   styleUrl: './header.scss',
 })
 export class Header {
-  private store = inject(Store);
   protected readonly auth = inject(AuthService);
 
   protected readonly titulo = 'Portal do Aluno';
@@ -35,7 +35,7 @@ export class Header {
   protected readonly menuAberto = signal(false);
 
   // Estado GLOBAL: o mesmo número em qualquer página
-  protected readonly totalInscritos = this.store.selectSignal(cursosFeature.selectTotalInscritos);
+  protected readonly totalInscritos = inject(Store).selectSignal(cursosFeature.selectTotalInscritos);
 
   alternarMenu(): void {
     this.menuAberto.update((aberto) => !aberto);
